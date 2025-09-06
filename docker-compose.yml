@@ -1,0 +1,13 @@
+version: "3"
+services:
+  web:
+    image: remit_dashboard:1.0.0
+    restart: always
+    container_name: remit_dashboard
+    ports:
+      - "5044:3000"
+    networks:
+      - kacha-docker
+networks:
+  kacha-docker:
+    external: true

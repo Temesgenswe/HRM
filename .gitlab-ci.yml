@@ -1,0 +1,82 @@
+
+stages:
+  - deploy
+  - sonarqube-check
+  - stop
+variables:
+  DEPLOY_DIR: /var/www/html/remit_dashboard
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
+  DEPLOY_STAGING_DIR: /var/www/remit_dashboard
+  DEPLOY_PROD_DIR: /var/www/kacha-gitlab/remit_dashboard
+
+sonarqube-check:
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  stage: sonarqube-check
+  tags:
+    - qa
+  cache:
+    policy: pull
+    key: "${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - sonar-scanner/   
+  script: 
+    - sonar-scanner
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'qa'
+    
+deploy-qa:
+  stage: deploy
+  image: shambi21/custom-alpine:latest
+  tags:
+    - qa
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+  script:
+    - |
+      rsync -vv -rz --delete --exclude='.env' . $USER@$IP:$DEPLOY_DIR
+      ssh $USER@$IP <<EOF
+        cd $DEPLOY_DIR
+        docker build -t remit_dashboard:1.0.0 .
+        docker compose down
+        docker compose up -d
+      EOF
+  only:
+    - qa
+  environment:
+    name: qa
+    url: http://172.16.70.52:5044
+
+deploy-staging:
+  stage: deploy
+  image: shambi21/custom-alpine:latest
+  tags:
+    - staging
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$STAGING_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+  script:
+    - |
+      rsync -vv -rz --delete --exclude='.env' . $S_USER@$S_IP:$DEPLOY_STAGING_DIR
+      ssh $S_USER@$S_IP <<EOF
+        cd $DEPLOY_STAGING_DIR
+        docker build -t remit_dashboard:1.0.0 .
+        docker compose down
+        docker compose up -d
+      EOF
+  only:
+    - staging
+  environment:
+    name: staging
+    url: http://172.16.70.7:5044
+
