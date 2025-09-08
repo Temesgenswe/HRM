@@ -319,7 +319,53 @@ const DecisionMangagerTransaction = () => {
 
   // Filter transactions based on search term and date range
   const filteredTransactions = useMemo(() => {
-    const filtered = allTransactions?.data?.data || [];
+    const filtered = allTransactions?.data?.data || [
+      {
+        reference_number: "1234567890",
+        sender: "John Doe",
+        receiver: "Jane Doe",
+        kacha_reference: "1234567890",
+        amount_with_currency: "1000",
+        amount_in_etb: "1000",
+        exchange_rate: "1",
+        payment_method: "CASH",
+        transaction_date: "2025-01-01",
+        transaction_status: "UNDER_REVIEW",
+        decision_manager: "John Doe",
+        decision_date: "2025-01-01",
+        decision_notes: "Decision notes",
+      },
+      {
+        reference_number: "1234567890",
+        sender: "John Doe",
+        receiver: "Jane Doe",
+        kacha_reference: "1234567890",
+        amount_with_currency: "1000",
+        amount_in_etb: "1000",
+        exchange_rate: "1",
+        payment_method: "CASH",
+        transaction_date: "2025-01-01",
+        transaction_status: "UNDER_REVIEW",
+        decision_manager: "John Doe",
+        decision_date: "2025-01-01",
+        decision_notes: "Decision notes",
+      },
+      {
+        reference_number: "1234567890",
+        sender: "John Doe",
+        receiver: "Jane Doe",
+        kacha_reference: "1234567890",
+        amount_with_currency: "1000",
+        amount_in_etb: "1000",
+        exchange_rate: "1",
+        payment_method: "CASH",
+        transaction_date: "2025-01-01",
+        transaction_status: "UNDER_REVIEW",
+        decision_manager: "John Doe",
+        decision_date: "2025-01-01",
+        decision_notes: "Decision notes",
+      },
+    ];
     return filtered;
   }, [
     allTransactions?.data?.data,
