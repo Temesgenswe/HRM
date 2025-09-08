@@ -155,7 +155,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                 <Anchor className="w-8 h-8 flex-shrink-0" />
                 <div className="flex flex-col">
                   <span className="text-[#03522D] font-bold text-lg">
-                    BOA Remit
+                    HRMS Project Starter
                   </span>
                   <div className="flex items-center gap-1">
                     <span className="text-[#03522D] text-sm font-medium">
